@@ -19,4 +19,4 @@
 
 検査: SDK/Webそれぞれpnpmのoffline/frozen/ignore-scripts依存導入、SDK build、frontend exec tsc --noEmit、build、root i18n:check、git diff --checkが成功。初回はrootだけに導入してtsc/viteが不在で失敗し、各packageの導入へ直した。品質ゲートの指定scriptは原packageにないため、既存型/buildと最新GitHubQualityGateで確認。Cargo/全client/旧API不明応答/全22条件の合格ではない。
 
-証跡はD:/CC/Work/passshare-orch-20261005-043725。Go中継ソース、原失敗build、Red/Green counter、source/生成物hashと検証記録を保持。原1183レビューの判定とSHAは変更しない。更新HEADの全差分を別モデルで再確認し、全CI成功後に統合する。二重作成1482は継続し、592を無条件mergeしない。
+証跡は（非公開パス）。Go中継ソース、原失敗build、Red/Green counter、source/生成物hashと検証記録を保持。原1183レビューの判定とSHAは変更しない。更新HEADの全差分を別モデルで再確認し、全CI成功後に統合する。二重作成1482は継続し、592を無条件mergeしない。

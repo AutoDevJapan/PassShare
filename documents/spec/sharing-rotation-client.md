@@ -60,7 +60,7 @@ M4、全クライアントの完成を示すものではない。
 `backend/src/encrypted/sharing-rotation-router.js` の実際の HTTP ルートに合わせた。
 当初指定された `backend/native/src/sharing-rotation-router.js` は存在せず、
 ルーターの実体は上記 Node 側にある。設計記録
-`D:/CC/Work/passshare-finish-1163-20261010/shared-rotation-design-result.md` も参照した。
+`<非公開パス>` も参照した。
 本実装はこれらの契約ファイルを変更しない。
 
 既存 `EncryptedSessionClient` では `endpoint`、`send`、`send_expected`、`decode`、

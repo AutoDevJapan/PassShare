@@ -8,4 +8,4 @@ ja/en/ruに加え、英語文を流用していた他7言語にも同じ誤認�
 
 root/frontendにquality-gate/check-types/format:check/lintコマンドがないため、既存tsc/buildとGitHubQualityGateを確認する。Cargo/全client/配布/販売可はこの修正の成功に含めない。更新HEADの全差分を既存1183で再レビューし、Must0と最新CI後に統合する。
 
-原結果・補助・コマンドはD:/CC/Work/passshare-orch-20261005-043725に保持。原レビューを削除しない。
+原結果・補助・コマンドは（非公開パス）に保持。原レビューを削除しない。

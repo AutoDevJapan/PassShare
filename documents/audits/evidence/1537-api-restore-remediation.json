@@ -333,19 +333,19 @@
   },
   "artifact_sha256": [
     {
-      "Path": "D:\\CC\\Work\\passshare-orch-20261005-054714\\api-restore-20261004-205143.json",
+      "Path": "<redacted-local-path>",
       "Hash": "F74ED4FC02EFEDF12709693954B5C78E5FA0E2D4E6FF0169C37AE36822A6144D"
     },
     {
-      "Path": "D:\\CC\\Work\\passshare-orch-20261005-054714\\run-api-restore-drill-remediation-1537.ps1",
+      "Path": "<redacted-local-path>",
       "Hash": "500D094634A001EEC0B736CC4C49D9B4B3D1B32ACBAADF0F650DCBFBE7384399"
     },
     {
-      "Path": "D:\\CC\\Work\\passshare-orch-20261004-220841\\run-api-restore-drill.ps1",
+      "Path": "<redacted-local-path>",
       "Hash": "5BEF90C978C3FEC11ED60ED18CEA7F944B6C6988DD55C3ED09A5BA15E4D9E783"
     },
     {
-      "Path": "D:\\CC\\Work\\passshare-orch-20261004-202220\\review-594-result.md",
+      "Path": "<redacted-local-path>",
       "Hash": "5DDF3AB55DCFBD0A0B15D555EF03D83D5BE62CC8228A6DFBBFE79529816576CB"
     }
   ],
@@ -620,5 +620,5 @@
       "equal": true
     }
   ],
-  "report_artifact_path": "D:\\CC\\Work\\passshare-orch-20261005-054714\\api-restore-20261004-205143.json"
+  "report_artifact_path": "<redacted-local-path>"
 }

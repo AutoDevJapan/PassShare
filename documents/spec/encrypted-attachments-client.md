@@ -79,6 +79,6 @@ snapshotの `liveAttachmentCount/liveAttachmentBytes`、status/commitの `attach
 
 GPT-5.5の独立読取レビューは、実SQLが仮置き0件のcountを省略する根拠を照合した再レビューでMust 0。当初の省略拒否提案は実APIの正常なpendingを拒否するため採用せず、その正例と確定時の件数欠落拒否を検査・文書へ追加した。全集合/総量の証明には使わない。
 
-detached buffer/circular contextの処理、公開native bindingの成功検査、文書の未受入表記の追加差分レビューもMust 0。検査・レビューの全文と結果JSONは `D:/CC/Evidence/passshare-1163-attachments-20261011-428a7237/` に保全する。
+detached buffer/circular contextの処理、公開native bindingの成功検査、文書の未受入表記の追加差分レビューもMust 0。検査・レビューの全文と結果JSONは `<非公開パス>` に保全する。
 
 途中でテストDTOの必須ボックス参照漏れ、添付以外の応答上限拡張、実APIの状態版+2との不一致、Node fixtureの変数名重複を修正した。失敗を成功件数へ加えない。Core/APIの既存処理・固定v1 vector・root lock・他クライアント・配布manifest/JS/WASMは変更していない。GUI、旧形式移行、正式HTTP→PGのSDK受入、Android、全workspace、CI、正式配布は親へ残す。

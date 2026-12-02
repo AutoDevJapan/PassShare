@@ -112,5 +112,5 @@ GPT-5.5のChatGPT OAuthによる新SDK差分レビューはMust0件だった。
 検査用ソケットと自動再送設定の各追加差分もGPT-5.5の確認でMust0件だった。
 
 原ログ、ゲートの観測、各レビュー、元と最終のsource treeとcommit、未実行項目は
-`D:/CC/Evidence/passshare-1163-migration-sdk-20261011-084532/` に保全する。
+`<非公開パス>` に保全する。
 元ToDo1163を進行中のまま維持し、新ToDo・PR・push・merge・Discord送信を行わず親へ返す。
