@@ -97,13 +97,9 @@ fn native_set_idle_timeout(
     epoch: u64,
     minutes: u8,
 ) -> Result<(), String> {
-    let result = state.save_idle_timeout(epoch, minutes);
-    if let Ok(status) = state.status(Instant::now()) {
-        if !status.unlocked {
-            let _ = app.emit("passshare-locked", status);
-        }
-    }
-    result
+    state.set_idle_timeout(epoch, minutes, |name, status| {
+        let _ = app.emit(name, status);
+    })
 }
 
 #[tauri::command]

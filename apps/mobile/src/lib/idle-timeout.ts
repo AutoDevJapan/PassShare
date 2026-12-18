@@ -10,7 +10,11 @@ function checkMinutes(value: unknown): asserts value is IdleMinutes {
   }
 }
 
+// Keep keyboard edits in order even when a user closes and reopens Settings.
+let pendingWrite = Promise.resolve();
+
 export async function getIdleTimeout(): Promise<IdleTimeout> {
+  await pendingWrite;
   const setting = await invoke<IdleTimeout>("native_idle_timeout");
   checkMinutes(setting?.minutes);
   if (!Number.isSafeInteger(setting.epoch) || setting.epoch < 0) {
@@ -22,5 +26,7 @@ export async function getIdleTimeout(): Promise<IdleTimeout> {
 // Use the epoch from the original read so a delayed edit cannot cross a lock.
 export async function setIdleTimeout(epoch: number, minutes: unknown): Promise<void> {
   checkMinutes(minutes);
-  await invoke("native_set_idle_timeout", { epoch, minutes });
+  const write = pendingWrite.then(() => invoke<void>("native_set_idle_timeout", { epoch, minutes }));
+  pendingWrite = write.catch(() => undefined);
+  return write;
 }

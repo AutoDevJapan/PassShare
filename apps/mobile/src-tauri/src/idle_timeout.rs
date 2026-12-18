@@ -1,4 +1,4 @@
-use super::{mobile_lock::IdleMinutes, AppState, MobileLock};
+use super::{mobile_lock::IdleMinutes, AppState, MobileLock, NativeStatus};
 use serde::Serialize;
 use std::{
     fs,
@@ -46,11 +46,16 @@ impl AppState {
         })
     }
 
-    pub(super) fn save_idle_timeout(&self, epoch: u64, minutes: u8) -> Result<(), String> {
+    pub(super) fn set_idle_timeout(
+        &self,
+        epoch: u64,
+        minutes: u8,
+        emit: impl FnOnce(&'static str, NativeStatus),
+    ) -> Result<(), String> {
         let choice = IdleMinutes::new(minutes).ok_or("Invalid idle timeout")?;
         let dir = self.config_dir.as_ref().ok_or(SAVE_ERROR)?;
         // Staging and syncing must not block background or idle transitions.
-        let _writer = self.settings_writer.lock().map_err(|_| SAVE_ERROR)?;
+        let writer = self.settings_writer.lock().map_err(|_| SAVE_ERROR)?;
         fs::create_dir_all(dir).map_err(|_| SAVE_ERROR)?;
         let path = dir.join(FILE_NAME);
         let pending = path.with_extension("tmp");
@@ -58,18 +63,37 @@ impl AppState {
         let mut file = fs::File::create_new(&pending).map_err(|_| SAVE_ERROR)?;
         let written = write!(file, "{minutes}").and_then(|_| file.sync_all());
         drop(file);
+        let mut closed = None;
         let result = written.map_err(|_| SAVE_ERROR.to_owned()).and_then(|_| {
             self.with(|lock| {
-                if !lock.is_unlocked(Instant::now()) || lock.epoch() != epoch {
+                if lock.epoch() != epoch {
                     return Err("Session changed".to_owned());
                 }
-                fs::rename(&pending, path).map_err(|_| SAVE_ERROR)?;
-                lock.set_idle_minutes(choice, Instant::now());
-                Ok(())
+                let accepted = lock.is_unlocked(Instant::now());
+                if accepted {
+                    fs::rename(&pending, path).map_err(|_| SAVE_ERROR)?;
+                    lock.set_idle_minutes(choice, Instant::now());
+                }
+                // Capture the closing epoch under the same mutex as the update.
+                if !lock.is_unlocked(Instant::now()) {
+                    closed = Some(NativeStatus {
+                        epoch: lock.epoch(),
+                        unlocked: false,
+                    });
+                }
+                if accepted {
+                    Ok(())
+                } else {
+                    Err("Session changed".to_owned())
+                }
             })?
         });
         if result.is_err() {
             let _ = fs::remove_file(pending);
+        }
+        drop(writer);
+        if let Some(status) = closed {
+            emit("passshare-locked", status);
         }
         result
     }
@@ -101,10 +125,14 @@ mod tests {
     }
 
     fn open(state: &AppState) -> u64 {
+        open_at(state, Instant::now())
+    }
+
+    fn open_at(state: &AppState, start: Instant) -> u64 {
         state
             .with(|lock| {
                 lock.set_account(Some("a"));
-                assert!(lock.unlock(lock.begin_unlock(), Instant::now()));
+                assert!(lock.unlock(lock.begin_unlock(), start));
                 lock.epoch()
             })
             .unwrap()
@@ -118,13 +146,22 @@ mod tests {
         assert_eq!(state.idle_timeout().unwrap().minutes, 5);
         let epoch = open(&state);
         for minutes in [1, 2, 5] {
-            state.save_idle_timeout(epoch, minutes).unwrap();
+            state
+                .set_idle_timeout(epoch, minutes, |_, _| panic!("unexpected lock"))
+                .unwrap();
             assert_eq!(state.idle_timeout().unwrap().minutes, minutes);
             let restored = start();
             assert_eq!(restored.idle_timeout().unwrap().minutes, minutes);
             assert!(!restored.status(Instant::now()).unwrap().unlocked);
-            open(&restored);
-            let deadline = Instant::now() + Duration::from_secs(u64::from(minutes) * 60);
+            let start = Instant::now();
+            open_at(&restored, start);
+            let deadline = start + Duration::from_secs(u64::from(minutes) * 60);
+            assert!(
+                restored
+                    .status(deadline - Duration::from_millis(1))
+                    .unwrap()
+                    .unlocked
+            );
             assert!(!restored.status(deadline).unwrap().unlocked);
         }
     }
@@ -139,17 +176,17 @@ mod tests {
         }
         let state = start();
         let epoch = open(&state);
-        state.save_idle_timeout(epoch, 1).unwrap();
+        state.set_idle_timeout(epoch, 1, |_, _| {}).unwrap();
         for invalid in [0, 3, 4, 6, 255] {
-            assert!(state.save_idle_timeout(epoch, invalid).is_err());
+            assert!(state.set_idle_timeout(epoch, invalid, |_, _| {}).is_err());
         }
         state.with(|lock| lock.background()).unwrap();
         assert!(state
-            .save_idle_timeout(state.idle_timeout().unwrap().epoch, 5)
+            .set_idle_timeout(state.idle_timeout().unwrap().epoch, 5, |_, _| {})
             .is_err());
         state.with(|lock| lock.resume()).unwrap();
         open(&state);
-        assert!(state.save_idle_timeout(epoch, 5).is_err());
+        assert!(state.set_idle_timeout(epoch, 5, |_, _| {}).is_err());
         assert_eq!(state.idle_timeout().unwrap().minutes, 1);
         assert_eq!(start().idle_timeout().unwrap().minutes, 1);
     }
@@ -158,24 +195,29 @@ mod tests {
     fn shortening_locks_immediately_and_a_late_extension_is_rejected() {
         let dir = TestDir::new();
         let state = AppState::load(Some(dir.0.clone()));
-        let open_in_past = || {
-            state
-                .with(|lock| {
-                    lock.set_account(Some("a"));
-                    let past = Instant::now() - Duration::from_secs(61);
-                    assert!(lock.unlock(lock.begin_unlock(), past));
-                    lock.epoch()
-                })
-                .unwrap()
-        };
+        let open_in_past = || open_at(&state, Instant::now() - Duration::from_secs(61));
         let epoch = open_in_past();
-        state.save_idle_timeout(epoch, 1).unwrap();
+        let mut event = None;
+        state
+            .set_idle_timeout(epoch, 1, |name, status| {
+                event = Some((name, serde_json::to_value(status).unwrap()));
+            })
+            .unwrap();
+        assert_eq!(
+            event,
+            Some((
+                "passshare-locked",
+                serde_json::json!({
+                    "epoch": epoch + 1, "unlocked": false
+                })
+            ))
+        );
         let status = state.status(Instant::now()).unwrap();
         assert!(!status.unlocked);
         assert_eq!(status.epoch, epoch + 1);
 
         let epoch = open_in_past();
-        assert!(state.save_idle_timeout(epoch, 5).is_err());
+        assert!(state.set_idle_timeout(epoch, 5, |_, _| {}).is_err());
         assert!(!state.status(Instant::now()).unwrap().unlocked);
         assert_eq!(state.idle_timeout().unwrap().minutes, 1);
         assert!(!dir.0.join(FILE_NAME).with_extension("tmp").exists());
@@ -186,9 +228,9 @@ mod tests {
         let dir = TestDir::new();
         let state = AppState::load(Some(dir.0.clone()));
         let epoch = open(&state);
-        state.save_idle_timeout(epoch, 1).unwrap();
+        state.set_idle_timeout(epoch, 1, |_, _| {}).unwrap();
         fs::create_dir(dir.0.join(FILE_NAME).with_extension("tmp")).unwrap();
-        assert!(state.save_idle_timeout(epoch, 5).is_err());
+        assert!(state.set_idle_timeout(epoch, 5, |_, _| {}).is_err());
         assert_eq!(state.idle_timeout().unwrap().minutes, 1);
         let restart = AppState::load(Some(dir.0.clone()));
         assert_eq!(restart.idle_timeout().unwrap().minutes, 1);
