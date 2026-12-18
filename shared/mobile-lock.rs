@@ -3,9 +3,18 @@
 //! the epoch, so any in-flight unlock started before them is rejected. Only
 //! foreground input extends the idle deadline.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::native_lock::NativeLock;
+
+#[derive(Clone, Copy)]
+pub struct IdleMinutes(u8);
+
+impl IdleMinutes {
+    pub fn new(minutes: u8) -> Option<Self> {
+        matches!(minutes, 1 | 2 | 5).then_some(Self(minutes))
+    }
+}
 
 pub struct MobileLock {
     idle: NativeLock,
@@ -23,6 +32,17 @@ impl Default for MobileLock {
 }
 
 impl MobileLock {
+    pub fn idle_minutes(&self) -> u8 {
+        (self.idle.timeout.as_secs() / 60) as u8
+    }
+
+    pub fn set_idle_minutes(&mut self, minutes: IdleMinutes, now: Instant) {
+        // Check both deadlines against the same last input, even between ticks.
+        self.idle.expire(now);
+        self.idle.timeout = Duration::from_secs(u64::from(minutes.0) * 60);
+        self.idle.expire(now);
+    }
+
     pub fn epoch(&self) -> u64 {
         self.idle.epoch()
     }
@@ -98,7 +118,6 @@ impl MobileLock {
 mod tests {
     use super::*;
     use crate::native_lock::IDLE_TIMEOUT;
-    use std::time::Duration;
 
     fn signed_in() -> (MobileLock, Instant) {
         let mut lock = MobileLock::default();
@@ -151,6 +170,51 @@ mod tests {
         assert!(lock.expire(start + Duration::from_secs(599)));
         assert!(!lock.activity(start + Duration::from_secs(599)));
         assert!(!lock.expire(start + Duration::from_secs(900)));
+    }
+
+    #[test]
+    fn idle_choices_expire_at_the_boundary_and_keep_background_protection() {
+        for minutes in [1, 2, 5] {
+            let (mut lock, start) = signed_in();
+            let timeout = Duration::from_secs(minutes * 60);
+            let choice = IdleMinutes::new(minutes as u8).unwrap();
+            lock.set_idle_minutes(choice, start);
+            assert!(lock.unlock(lock.begin_unlock(), start));
+            let input = start + timeout - Duration::from_millis(1);
+            assert!(lock.activity(input));
+            assert!(lock.is_unlocked(input + timeout - Duration::from_millis(1)));
+            let epoch = lock.epoch();
+            assert!(!lock.activity(input + timeout));
+            assert!(!lock.unlock(epoch, input + timeout));
+            assert!(lock.unlock(lock.begin_unlock(), input + timeout));
+            lock.background();
+            assert!(!lock.unlock(lock.begin_unlock(), input + timeout));
+            lock.resume();
+            assert!(!lock.is_unlocked(input + timeout));
+        }
+    }
+
+    #[test]
+    fn changing_minutes_neither_resets_input_nor_revives_expired_sessions() {
+        let (mut lock, start) = signed_in();
+        let at = |seconds| start + Duration::from_secs(seconds);
+        let one = IdleMinutes::new(1).unwrap();
+        let two = IdleMinutes::new(2).unwrap();
+        assert!(lock.unlock(lock.begin_unlock(), start));
+        let epoch = lock.epoch();
+        lock.set_idle_minutes(two, at(70));
+        assert!(lock.is_unlocked(at(71)));
+        lock.set_idle_minutes(one, at(71));
+        assert!(!lock.is_unlocked(at(71)));
+        assert_eq!(lock.epoch(), epoch + 1);
+        assert!(lock.unlock(lock.begin_unlock(), at(80)));
+        lock.set_idle_minutes(two, at(140));
+        assert!(!lock.is_unlocked(at(140)));
+        assert!(lock.unlock(lock.begin_unlock(), at(150)));
+        lock.set_idle_minutes(one, at(151));
+        lock.set_idle_minutes(two, at(209));
+        assert!(lock.is_unlocked(at(269)));
+        assert!(!lock.is_unlocked(at(270)));
     }
 
     #[test]

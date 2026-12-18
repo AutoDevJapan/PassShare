@@ -14,7 +14,10 @@
 2. **App lock** — biometric + PIN fallback ([#82](https://github.com/AutoDevJapan/PassShare/issues/82))
 3. **Vault list** — password boxes from Connect API
 4. **Items** — `shared/ui` `ItemForm` + `ConnectItemList` CRUD
-5. **Settings** — biometrics status, secure-storage status, logout, autofill/share stubs
+5. **Settings** — language, biometrics status, secure-storage status, idle lock time, autofill/share stubs, logout
+
+The [mobile lock policy](mobile-auto-lock.md) applies on backgrounding, resume and
+after 1, 2 or 5 idle minutes (default 5). The native select matches the width of the language selector.
 
 ## Secret at rest ([#321](https://github.com/AutoDevJapan/PassShare/issues/321))
 
