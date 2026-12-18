@@ -22,13 +22,13 @@ importers:
         version: 8.7.0(express@5.3.0)
       fast-json-patch:
         specifier: ^3.1.1
-        version: 3.1.1
+        version: 3.2.0
       pg:
         specifier: ^8.23.1
         version: 8.23.1
       stripe:
-        specifier: 23.1.0
-        version: 23.1.0
+        specifier: 23.3.0
+        version: 23.3.0
       unzipper:
         specifier: ^0.12.5
         version: 0.12.5
@@ -157,8 +157,8 @@ packages:
     resolution: {integrity: sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==}
     engines: {node: '>= 18'}
 
-  fast-json-patch@3.1.1:
-    resolution: {integrity: sha512-vf6IHUX2SBcA+5/+4883dsIjpBTqmfBjmYiWK1savxQmFk4JfBMLa7ynTYOs1Rolp/T1betJxHiGD3g1Mn8lUQ==}
+  fast-json-patch@3.2.0:
+    resolution: {integrity: sha512-JQ78E0/weVAUtOee0I+slR2iSdCVy6X88YHHYe5iBQB/QBD61mjYa9DZ0JZexBPoBrf0saegEDmvb26me4FksQ==}
 
   finalhandler@2.1.1:
     resolution: {integrity: sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==}
@@ -421,8 +421,8 @@ packages:
   string_decoder@1.1.1:
     resolution: {integrity: sha512-n/ShnvDi6FHbbVfviro+WojiFzv+s8MPMHBczVePfUpDJLwoLT0ht1l4YwBCbi8pJAveEEdnkHyPyTP/mzRfwg==}
 
-  stripe@23.1.0:
-    resolution: {integrity: sha512-fVUfMSfTPoukfoV//MUKAx2+YxyKmYaYtnAL9VkfnHfaPNQylFdWZMD+zgUFerI8rjbaiER8Vzj2XEUQ2AhAsQ==}
+  stripe@23.3.0:
+    resolution: {integrity: sha512-bRi5Ow6G0/d+S+lOhlLnpMUqg5j0ZmW/64/GO+Y37VuJghaRctpF0ypnUcC9WKlFczzyFOgZImZsEfR6PPXG6w==}
     engines: {node: '>=20'}
     peerDependencies:
       '@types/node': '>=20'
@@ -613,7 +613,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  fast-json-patch@3.1.1: {}
+  fast-json-patch@3.2.0: {}
 
   finalhandler@2.1.1:
     dependencies:
@@ -895,7 +895,7 @@ snapshots:
     dependencies:
       safe-buffer: 5.1.2
 
-  stripe@23.1.0: {}
+  stripe@23.3.0: {}
 
   toidentifier@1.0.1: {}
 
