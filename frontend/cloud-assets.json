@@ -1,13 +1,13 @@
 {
-  "sourceCommit": "e92b4fc4f9d91a38823044a8e3f5cabac9d4cda7",
-  "run": 45499031485,
+  "sourceCommit": "71f731974051b2c67fc22b1ff7416290c916a33a",
+  "run": 50230510082,
   "buildKind": "github-actions-tested",
   "inputs": {
     "Cargo.toml": "2a6f7e0d8d6248c6d5ab55e599fa51363697d881f912ce6fd327ff18c2ac9ab5",
-    "Cargo.lock": "483edd322bc52f374459a73905349b6b408767248fc7514c373f2b098eff7974",
+    "Cargo.lock": "57df6049af2f045de86f43112e4a46b4f5eac42973748aca76eece96200ae3d1",
     "crates/passshare-core/Cargo.toml": "bb07748d5f01016a45e10850418cc6ba75ecf55161e7759390e1f7ca3e81c8d2",
     "packages/cloud-wasm/Cargo.toml": "747e68d0ed72b0cb3cae6e2dbc33070ae54a8c61d54ccfa13c452d876759147c",
-    "packages/cloud-wasm/Cargo.lock": "126e33fbfea3ceb4c80df837633f5762fc67d9f910335660dc88b256586cc727",
+    "packages/cloud-wasm/Cargo.lock": "2775355985f6777617d8e3182b4ca892cc54ef58cc6289027e6b63d9455ed939",
     "packages/cloud-wasm/worker/boot.mjs": "d084febcad89252109d54221eb6d10b5934e9c8cd83f4aa5e59f311c888befc7",
     "crates/passshare-core/src/cloud_crypto.rs": "a8ba0ef7213e38365761f353fbb438fa4699b978c576316e6d99cff2ff86d320",
     "crates/passshare-core/src/error.rs": "5df9b408190b4ca2ea8efb74f844e35c4cfe9d1b27aff9f13525cc60236448f8",
@@ -46,8 +46,8 @@
   },
   "assets": {
     "boot.mjs": "d084febcad89252109d54221eb6d10b5934e9c8cd83f4aa5e59f311c888befc7",
-    "passshare_cloud_wasm.js": "d1de3acc65b03f92d41865701b7e874b5a123b95bc73eb9e9ffa29c11a89ce29",
-    "passshare_cloud_wasm_bg.wasm": "8ddd85b667fca65e0a62fd2c5d3b8f74c334c962f2bb4a9ec11c2927f7b8bb96"
+    "passshare_cloud_wasm.js": "11a3540d33c637d6db17e8a9e8af1d511fe08cbc1124dae5215d6a3adca9ee31",
+    "passshare_cloud_wasm_bg.wasm": "39ade837ad657952a402e95f5079dd0ff3560eafea8178152f6fe5c69736c07f"
   },
   "artifact": "passshare-cloud-wasm"
 }
