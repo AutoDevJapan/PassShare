@@ -16,6 +16,9 @@
 4. **Items** — `shared/ui` `ItemForm` + `ConnectItemList` CRUD
 5. **Settings** — biometrics status, secure-storage status, logout, autofill/share stubs
 
+The [mobile lock policy](mobile-auto-lock.md) applies on backgrounding, resume and
+after 1, 2 or 5 idle minutes (default 5). The settings selector is pending.
+
 ## Secret at rest ([#321](https://github.com/AutoDevJapan/PassShare/issues/321))
 
 - **Secrets** (`refresh-token`, Connect access token) are stored only in the

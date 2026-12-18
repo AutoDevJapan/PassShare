@@ -1,14 +1,24 @@
-//! Monotonic idle session policy for the native desktop shell.
+//! Monotonic idle session policy for the native shells.
 //! Reading data does not extend the session. Only foreground user input does.
 
 use std::time::{Duration, Instant};
 
 pub const IDLE_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
-#[derive(Default)]
 pub struct NativeLock {
     unlocked_at: Option<Instant>,
     epoch: u64,
+    pub(crate) timeout: Duration,
+}
+
+impl Default for NativeLock {
+    fn default() -> Self {
+        Self {
+            unlocked_at: None,
+            epoch: 0,
+            timeout: IDLE_TIMEOUT,
+        }
+    }
 }
 
 impl NativeLock {
@@ -37,7 +47,7 @@ impl NativeLock {
     pub fn expire(&mut self, now: Instant) -> bool {
         if self
             .unlocked_at
-            .is_some_and(|last| now.saturating_duration_since(last) >= IDLE_TIMEOUT)
+            .is_some_and(|last| now.saturating_duration_since(last) >= self.timeout)
         {
             return self.lock();
         }

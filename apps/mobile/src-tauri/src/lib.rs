@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use tauri::{Emitter, Manager, State};
 
+mod idle_timeout;
 #[path = "../../../../shared/mobile-lock.rs"]
 mod mobile_lock;
 #[path = "../../../../shared/native-lock.rs"]
@@ -13,6 +14,8 @@ use mobile_lock::MobileLock;
 #[derive(Default)]
 struct AppState {
     lock: Mutex<MobileLock>,
+    config_dir: Option<std::path::PathBuf>,
+    settings_writer: Mutex<()>,
 }
 
 #[derive(Clone, Serialize)]
@@ -83,6 +86,27 @@ fn native_session_status(state: State<'_, AppState>) -> Result<NativeStatus, Str
 }
 
 #[tauri::command]
+fn native_idle_timeout(state: State<'_, AppState>) -> Result<idle_timeout::IdleTimeout, String> {
+    state.idle_timeout()
+}
+
+#[tauri::command(async)]
+fn native_set_idle_timeout(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    epoch: u64,
+    minutes: u8,
+) -> Result<(), String> {
+    let result = state.save_idle_timeout(epoch, minutes);
+    if let Ok(status) = state.status(Instant::now()) {
+        if !status.unlocked {
+            let _ = app.emit("passshare-locked", status);
+        }
+    }
+    result
+}
+
+#[tauri::command]
 fn native_background(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     state.with(|lock| lock.background())?;
     emit_locked(&app, &state);
@@ -139,8 +163,8 @@ fn native_logout(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<()
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_biometry::init())
-        .manage(AppState::default())
         .setup(|app| {
+            app.manage(AppState::load(app.path().app_config_dir().ok()));
             let handle = app.handle().clone();
             std::thread::spawn(move || loop {
                 std::thread::sleep(Duration::from_secs(1));
@@ -159,6 +183,8 @@ pub fn run() {
             native_complete_unlock,
             native_activity,
             native_session_status,
+            native_idle_timeout,
+            native_set_idle_timeout,
             native_background,
             native_foreground,
             native_lock,
