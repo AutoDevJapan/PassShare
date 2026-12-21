@@ -80,7 +80,7 @@ jobs:
 
       - name: Set up Android SDK
         if: matrix.language == 'java-kotlin'
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           # The legacy SDK 'tools' package is no longer distributed. Modern
           # command-line tools are supplied by the action; adb needs platform-tools.
